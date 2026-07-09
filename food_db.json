@@ -1,0 +1,30 @@
+{
+  "Fresh": {
+    "status": "Safe & Nutritious",
+    "grade": "A",
+    "shelf_life_days": 7,
+    "tip": "Store in a cool, dry place away from direct sunlight to preserve nutrients.",
+    "storage": "Refrigerate below 4°C for maximum shelf life.",
+    "nutrition_boost": "High in vitamins, antioxidants, and dietary fibre.",
+    "co2_saved": 0.5,
+    "waste_saved_g": 250,
+    "recipes": {
+      "Apple":   ["Apple Pie", "Fresh Juice", "Cinnamon Slices", "Apple Crumble"],
+      "Banana":  ["Banana Bread", "Pancakes", "Smoothie Bowl", "Banana Muffins"],
+      "Orange":  ["Marmalade", "Citrus Salad", "Zest Cake", "Orange Sorbet"],
+      "Mango":   ["Mango Lassi", "Mango Salsa", "Fruit Tart", "Chilled Pudding"],
+      "General": ["Fresh Garden Salad", "Mixed Juice", "Fruit Bowl", "Stir-Fry Medley"]
+    }
+  },
+  "Rotten": {
+    "status": "Inedible — Pathogen Risk",
+    "grade": "F",
+    "shelf_life_days": 0,
+    "tip": "Do not consume. Dispose of in a sealed compost or organic waste bin immediately.",
+    "storage": "Seal in a bag before composting to contain odour and bacteria.",
+    "nutrition_boost": "N/A — food safety hazard detected.",
+    "co2_saved": 0,
+    "waste_saved_g": 0,
+    "recipes": []
+  }
+}

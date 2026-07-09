@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FreshLens — AI Food Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+
+  <!-- ── Ambient background particles ─────────────────────────────── -->
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+
+  <div class="app-shell">
+
+    <!-- ── Sidebar ─────────────────────────────────────────────────── -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="16" r="15" stroke="var(--accent)" stroke-width="1.5"/>
+          <path d="M10 22 C10 14 16 8 22 10 C18 10 14 14 14 22Z" fill="var(--accent)" opacity=".9"/>
+          <path d="M22 22 C22 15 18 9 14 11 C17 11 20 15 20 22Z" fill="var(--accent)" opacity=".5"/>
+          <line x1="16" y1="10" x2="16" y2="22" stroke="var(--accent)" stroke-width="1" opacity=".6"/>
+        </svg>
+        <span class="logo-text">FreshLens</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" data-tab="scanner">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <span>Analyzer</span>
+        </a>
+        <a href="#" class="nav-item" data-tab="history">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>
+          <span>History</span>
+        </a>
+        <a href="#" class="nav-item" data-tab="impact">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/><path d="M12 6v6l4 2"/></svg>
+          <span>Eco Impact</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-stats">
+        <div class="sstat">
+          <span class="sstat-val" id="ss-scans">0</span>
+          <span class="sstat-lbl">Total Scans</span>
+        </div>
+        <div class="sstat">
+          <span class="sstat-val" id="ss-fresh">0</span>
+          <span class="sstat-lbl">Fresh Items</span>
+        </div>
+        <div class="sstat eco">
+          <span class="sstat-val" id="ss-co2">0.0<small>kg</small></span>
+          <span class="sstat-lbl">CO₂ Saved</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── Main Content ─────────────────────────────────────────────── -->
+    <main class="main-content">
+
+      <!-- ── Top Bar ──────────────────────────────────────────────── -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 class="page-title" id="page-title">Food Analyzer</h1>
+          <p class="page-sub">Upload or capture food to assess freshness</p>
+        </div>
+        <div class="topbar-right">
+          <div class="eco-chip" id="eco-chip">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2a9.96 9.96 0 0 0-7 17 9.9 9.9 0 0 0 14 0 10 10 0 0 0-7-17z"/><path d="M12 12 8 8"/></svg>
+            <span id="chip-waste">0g</span> waste saved
+          </div>
+        </div>
+      </header>
+
+      <!-- ════════════════════════════════════════════════════════════ -->
+      <!--  TAB: ANALYZER                                               -->
+      <!-- ════════════════════════════════════════════════════════════ -->
+      <section class="tab-panel active" id="tab-scanner">
+        <div class="analyzer-grid">
+
+          <!-- Left: Scanner card -->
+          <div class="panel scanner-panel">
+            <div class="panel-head">
+              <span class="panel-label">Visual Input</span>
+              <span class="scan-badge" id="scan-badge">Ready</span>
+            </div>
+
+            <!-- Viewport -->
+            <div class="viewport" id="viewport">
+
+              <!-- Idle screen -->
+              <div class="idle-screen" id="idle-screen">
+                <div class="idle-ring"></div>
+                <div class="idle-ring r2"></div>
+                <svg class="idle-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                  <circle cx="12" cy="13" r="4"/>
+                </svg>
+                <p class="idle-text">Select an input method below</p>
+              </div>
+
+              <!-- Camera feed -->
+              <video id="video" playsinline muted autoplay style="display:none;width:100%;height:100%;object-fit:cover;"></video>
+
+              <!-- Upload preview -->
+              <img id="preview-img" alt="Preview" style="display:none;width:100%;height:100%;object-fit:contain;background:#000;" />
+
+              <!-- Scanning overlay -->
+              <div class="scan-overlay" id="scan-overlay" style="display:none;">
+                <div class="scan-beam"></div>
+                <div class="scan-corners">
+                  <span class="sc tl"></span><span class="sc tr"></span>
+                  <span class="sc bl"></span><span class="sc br"></span>
+                </div>
+                <p class="scan-label">Analyzing…</p>
+              </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="controls" id="controls-idle">
+              <button class="ctrl-btn primary" id="btn-camera">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                Open Camera
+              </button>
+              <button class="ctrl-btn secondary" id="btn-upload">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Upload Image
+              </button>
+              <input type="file" id="file-input" accept="image/*" hidden />
+            </div>
+
+            <div class="controls hidden" id="controls-active">
+              <button class="ctrl-btn analyze" id="btn-analyze">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                Analyze Food
+              </button>
+              <button class="ctrl-btn ghost" id="btn-reset">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 2v6h6"/><path d="M3 13a9 9 0 1 0 3-7.7L3 8"/></svg>
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Report card -->
+          <div class="panel report-panel">
+            <div class="panel-head">
+              <span class="panel-label">Analysis Report</span>
+              <span class="report-timestamp" id="report-ts">—</span>
+            </div>
+
+            <!-- Empty state -->
+            <div class="report-empty" id="report-empty">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" opacity=".25">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
+              </svg>
+              <p>Run an analysis to see the report</p>
+            </div>
+
+            <!-- Result content -->
+            <div class="report-content hidden" id="report-content">
+
+              <!-- Verdict banner -->
+              <div class="verdict-banner" id="verdict-banner">
+                <div class="verdict-left">
+                  <div class="verdict-icon" id="verdict-icon"></div>
+                  <div>
+                    <div class="verdict-label" id="verdict-label">FRESH</div>
+                    <div class="verdict-status" id="verdict-status">Safe for Consumption</div>
+                  </div>
+                </div>
+                <div class="grade-badge" id="grade-badge">A</div>
+              </div>
+
+              <!-- Confidence meter -->
+              <div class="metric-row">
+                <span class="metric-name">AI Confidence</span>
+                <span class="metric-value" id="conf-pct">0%</span>
+              </div>
+              <div class="conf-track">
+                <div class="conf-fill" id="conf-fill"></div>
+              </div>
+
+              <!-- Info grid -->
+              <div class="info-grid">
+                <div class="info-cell">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  <div>
+                    <span class="info-label">Best Before</span>
+                    <span class="info-val" id="expiry-val">—</span>
+                  </div>
+                </div>
+                <div class="info-cell">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/><path d="M12 6v6l4 2"/></svg>
+                  <div>
+                    <span class="info-label">CO₂ Saved</span>
+                    <span class="info-val" id="co2-val">—</span>
+                  </div>
+                </div>
+                <div class="info-cell wide">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                  <div>
+                    <span class="info-label">Nutrition Note</span>
+                    <span class="info-val small" id="nutrition-val">—</span>
+                  </div>
+                </div>
+                <div class="info-cell wide">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 7H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                  <div>
+                    <span class="info-label">Storage Tip</span>
+                    <span class="info-val small" id="storage-val">—</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Recipes -->
+              <div class="recipes-section" id="recipes-section">
+                <div class="recipes-head">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2s-5 2-5 8v5"/><path d="M17 22v-1a2 2 0 0 1 2-2h2"/></svg>
+                  <span>Recipe Suggestions</span>
+                </div>
+                <div class="recipe-list" id="recipe-list"></div>
+              </div>
+
+              <!-- Tip -->
+              <div class="tip-box" id="tip-box">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <span id="tip-text">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════════════════════════════════════════════════════════ -->
+      <!--  TAB: HISTORY                                                -->
+      <!-- ════════════════════════════════════════════════════════════ -->
+      <section class="tab-panel" id="tab-history">
+        <div class="panel full-panel">
+          <div class="panel-head">
+            <span class="panel-label">Scan History</span>
+            <button class="ghost-btn" id="btn-clear-history">Clear</button>
+          </div>
+          <div id="history-list" class="history-list">
+            <div class="empty-history">No scans yet. Analyze some food to see history here.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════════════════════════════════════════════════════════ -->
+      <!--  TAB: ECO IMPACT                                             -->
+      <!-- ════════════════════════════════════════════════════════════ -->
+      <section class="tab-panel" id="tab-impact">
+        <div class="impact-grid">
+          <div class="panel impact-card eco-green">
+            <div class="impact-icon">🌱</div>
+            <div class="impact-big" id="imp-co2">0.0 kg</div>
+            <div class="impact-title">CO₂ Emissions Prevented</div>
+            <div class="impact-desc">Equivalent to not driving <span id="imp-km">0 km</span> in a car.</div>
+          </div>
+          <div class="panel impact-card eco-blue">
+            <div class="impact-icon">💧</div>
+            <div class="impact-big" id="imp-waste">0 g</div>
+            <div class="impact-title">Food Waste Diverted</div>
+            <div class="impact-desc">Every gram saved reduces landfill methane emissions.</div>
+          </div>
+          <div class="panel impact-card eco-amber">
+            <div class="impact-icon">🔬</div>
+            <div class="impact-big" id="imp-scans">0</div>
+            <div class="impact-title">Total Scans Performed</div>
+            <div class="impact-desc"><span id="imp-fresh">0</span> items identified as fresh and usable.</div>
+          </div>
+          <div class="panel impact-bar-card">
+            <div class="panel-head"><span class="panel-label">Session Progress</span></div>
+            <div class="progress-rows" id="progress-rows">
+              <div class="pr-row">
+                <span class="pr-label">Fresh items detected</span>
+                <div class="pr-track"><div class="pr-fill green" id="bar-fresh" style="width:0%"></div></div>
+                <span class="pr-pct" id="pct-fresh">0%</span>
+              </div>
+              <div class="pr-row">
+                <span class="pr-label">CO₂ saved vs. target (1 kg)</span>
+                <div class="pr-track"><div class="pr-fill blue" id="bar-co2" style="width:0%"></div></div>
+                <span class="pr-pct" id="pct-co2">0%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div><!-- /app-shell -->
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
